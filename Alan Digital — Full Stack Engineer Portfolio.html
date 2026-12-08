@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ALAN Digital — Full Stack Engineer & Creative Architect</title>
+<link rel="icon" type="image/png" href="Alan Logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030712;--bg2:#071124;
+  --blue:#2563EB;--cyan:#00D2FF;--ice:#93C5FD;
+  --white:#F8FAFC;--muted:#94A3B8;
+  --fd:'Space Grotesk',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--fd);overflow-x:hidden;cursor:none}
+a,button{cursor:none}
+/* Cursor */
+#cur{position:fixed;width:40px;height:40px;border:1.5px solid rgba(0,210,255,.7);border-radius:50%;pointer-events:none;z-index:9998;transition:width .3s,height .3s,border-color .3s,background .3s;mix-blend-mode:exclusion}
+#cdot{position:fixed;width:7px;height:7px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-200px,-200px)}
+#cur.big{width:70px;height:70px;background:rgba(0,210,255,.08);border-color:var(--cyan)}
+/* Preloader */
+#loader{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center}
+.lpanel{position:absolute;left:0;right:0;background:var(--bg);transition:none}
+.ltop{top:0;height:50%}
+.lbot{bottom:0;height:50%}
+.lcontent{position:relative;z-index:10;text-align:center;pointer-events:none}
+.llogo{font-family:var(--fm);font-size:.7rem;letter-spacing:.4em;color:var(--muted);margin-bottom:1.5rem}
+#lnum{font-family:var(--fm);font-size:clamp(90px,16vw,180px);font-weight:700;line-height:1;color:var(--white);letter-spacing:-.03em;min-width:3ch;display:inline-block}
+.llabel{font-family:var(--fm);font-size:.6rem;letter-spacing:.4em;color:var(--blue);margin-top:.5rem}
+.lbar{width:min(380px,80vw);height:2px;background:rgba(37,99,235,.15);margin:1.5rem auto 0;overflow:hidden;border-radius:2px}
+#lfill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .08s linear}
+.lscan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;animation:scan 3s ease-in-out infinite}
+@keyframes scan{0%{top:0;opacity:0}10%{opacity:.4}90%{opacity:.4}100%{top:100%;opacity:0}}
+/* Nav */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.5rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:padding .4s,background .4s,border .4s;border-bottom:1px solid transparent}
+#nav.scrolled{background:rgba(3,7,18,.88);backdrop-filter:blur(24px);padding:1rem 3rem;border-color:rgba(37,99,235,.12)}
+.nlogo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.nav-logo-img {
+  height: 48px; /* Ukuran pas dan jelas di navbar */
+  width: auto;
+  object-fit: contain;
+  display: block;
+  
+  /* INI KUNCINYA: Membalikkan warna dari gelap ke putih terang agar terlihat jelas di background gelap */
+  filter: invert(1) drop-shadow(0 0 10px rgba(0, 210, 255, 0.6));
+  
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.nav-logo-img:hover {
+  transform: scale(1.05);
+  filter: invert(1) drop-shadow(0 0 16px rgba(0, 210, 255, 0.9));
+}
+.nlinks{display:flex;gap:2.5rem}
+.nlinks a{font-family:var(--fm);font-size:.7rem;letter-spacing:.2em;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .3s;position:relative}
+.nlinks a::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nlinks a:hover{color:var(--white)}
+.nlinks a:hover::after{transform:scaleX(1)}
+.ncta{font-family:var(--fm);font-size:.7rem;letter-spacing:.15em;color:var(--cyan);text-decoration:none;border:1px solid rgba(0,210,255,.4);padding:.5rem 1.3rem;border-radius:2px;transition:all .3s}
+.ncta:hover{background:rgba(0,210,255,.08);border-color:var(--cyan);color:var(--white)}
+/* Hero */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:80px}
+#hcanvas{position:absolute;inset:0;z-index:0}
+.amb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:1}
+.amb1{width:700px;height:700px;background:radial-gradient(circle,rgba(37,99,235,.13),transparent 70%);top:-100px;right:-200px}
+.amb2{width:600px;height:600px;background:radial-gradient(circle,rgba(0,210,255,.07),transparent 70%);bottom:-50px;left:-150px}
+.hhud{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--fm);font-size:.6rem;color:var(--muted);letter-spacing:.15em;z-index:5;line-height:2}
+.hhud.l{left:2rem;text-align:left}
+.hhud.r{right:2rem;text-align:right}
+.hcontent{position:relative;z-index:5;text-align:center;padding:0 2rem;display:flex;flex-direction:column;align-items:center}
+.hstatus{font-family:var(--fm);font-size:.65rem;letter-spacing:.25em;color:var(--cyan);display:inline-flex;align-items:center;gap:.6rem;border:1px solid rgba(0,210,255,.3);padding:.4rem 1.1rem;border-radius:2px;margin-bottom:2.5rem;background:rgba(0,210,255,.04)}
+.sdot{width:7px;height:7px;background:var(--cyan);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,210,255,.4)}50%{box-shadow:0 0 0 7px rgba(0,210,255,0)}}
+.hnrow{display:flex;align-items:center;justify-content:center;gap:clamp(1.5rem,4vw,5rem);margin:.5rem 0}
+.hstroke{font-size:clamp(70px,12vw,150px);font-weight:700;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(248,250,252,.18);line-height:.88;user-select:none}
+.hphoto{position:relative;width:clamp(170px,16vw,230px);height:clamp(210px,20vw,290px);border-radius:50%;border:1px solid rgba(0,210,255,.3);background:linear-gradient(145deg,#0a1a35,#071124);overflow:hidden;flex-shrink:0;box-shadow:0 0 60px rgba(37,99,235,.25),inset 0 0 40px rgba(0,210,255,.05)}
+.hphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:block}
+.hphoto .pfallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:clamp(2rem,5vw,3.5rem);font-weight:700;color:rgba(0,210,255,.3);z-index:1}
+.pglow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:130%;height:130%;background:radial-gradient(ellipse,rgba(37,99,235,.5) 0%,transparent 70%);filter:blur(35px);z-index:-1;pointer-events:none}
+.pring{position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(0,210,255,.15);animation:spin 25s linear infinite}
+.pring2{position:absolute;inset:-20px;border-radius:50%;border:1px dashed rgba(37,99,235,.1);animation:spin 40s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hsolid{font-size:clamp(70px,12vw,150px);font-weight:700;letter-spacing:-.04em;color:var(--white);line-height:.88}
+.hrole{font-family:var(--fm);font-size:clamp(.6rem,.85vw,.9rem);letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin:2.2rem 0 .8rem}
+.hrole em{color:var(--cyan);font-style:normal}
+.htag{font-size:clamp(.9rem,1.4vw,1.2rem);color:var(--muted);max-width:480px;line-height:1.65;font-weight:300;margin-bottom:2.5rem}
+.hctas{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn-p{font-family:var(--fm);font-size:.75rem;letter-spacing:.15em;color:#030712;background:linear-gradient(135deg,var(--blue),var(--cyan));padding:.85rem 2.2rem;text-decoration:none;border-radius:2px;transition:transform .3s,box-shadow .3s;border:none}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(37,99,235,.45)}
+.btn-g{font-family:var(--fm);font-size:.75rem;letter-spacing:.15em;color:var(--white);border:1px solid rgba(248,250,252,.18);padding:.85rem 2.2rem;text-decoration:none;border-radius:2px;transition:all .3s}
+.btn-g:hover{border-color:var(--cyan);color:var(--cyan)}
+.hscroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);text-align:center;font-family:var(--fm);font-size:.55rem;letter-spacing:.35em;color:var(--muted);z-index:5}
+.sline{width:1px;height:55px;background:linear-gradient(to bottom,rgba(148,163,184,.5),transparent);margin:.7rem auto 0;animation:sd 2s ease-in-out infinite}
+@keyframes sd{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* Sections */
+section{padding:8rem 0;position:relative}
+.inner{max-width:1300px;margin:0 auto;padding:0 3.5rem}
+.slabel{font-family:var(--fm);font-size:.6rem;letter-spacing:.45em;color:var(--blue);text-transform:uppercase;margin-bottom:3rem;display:flex;align-items:center;gap:1rem}
+.slabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(37,99,235,.4),transparent)}
+/* About */
+#about{background:var(--bg)}
+.atext{font-size:clamp(1.4rem,2.4vw,2.4rem);line-height:1.55;font-weight:400;max-width:920px}
+.aw{display:inline;color:var(--muted);transition:color .4s,text-shadow .4s}
+.astats{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:5rem;padding-top:3rem;border-top:1px solid rgba(37,99,235,.12)}
+.snum{font-size:clamp(2.2rem,4vw,3.8rem);font-weight:700;line-height:1;letter-spacing:-.03em}
+.snum span{color:var(--cyan)}
+.slbl{font-family:var(--fm);font-size:.65rem;color:var(--muted);letter-spacing:.15em;margin-top:.5rem}
+/* Experience */
+#experience{background:var(--bg2)}
+.tlwrap{position:relative;padding-left:2rem;margin:3rem 0}
+#tlline{position:absolute;left:0;top:0;width:2px;height:0%;background:linear-gradient(to bottom,var(--blue),var(--cyan));border-radius:2px;box-shadow:0 0 10px rgba(37,99,235,.5)}
+.tli{display:grid;grid-template-columns:140px 20px 1fr;gap:2rem;align-items:start;margin-bottom:4rem}
+.tlyear{font-family:var(--fm);font-size:.65rem;letter-spacing:.1em;color:var(--muted);padding-top:.35rem;text-align:right}
+.tldot{width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--bg2);position:relative;top:.3rem;flex-shrink:0;box-shadow:0 0 12px rgba(37,99,235,.6)}
+.tlrole{font-size:1.15rem;font-weight:600;color:var(--white);margin-bottom:.25rem}
+.tlco{font-family:var(--fm);font-size:.72rem;color:var(--cyan);margin-bottom:.75rem;letter-spacing:.1em}
+.tldesc{font-size:.92rem;color:var(--muted);line-height:1.65}
+/* Stack */
+.swrap{margin-top:4rem;padding:2rem 0;border-top:1px solid rgba(37,99,235,.1)}
+.mrow{overflow:hidden;mask:linear-gradient(to right,transparent,black 8%,black 92%,transparent);-webkit-mask:linear-gradient(to right,transparent,black 8%,black 92%,transparent)}
+.mrow+.mrow{margin-top:.8rem}
+.mtrack{display:flex;gap:1rem;width:max-content;animation:mql 28s linear infinite}
+.mtrack.rev{animation-direction:reverse}
+@keyframes mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.stag{font-family:var(--fm);font-size:.7rem;letter-spacing:.1em;color:var(--muted);border:1px solid rgba(37,99,235,.25);padding:.4rem 1rem;border-radius:2px;white-space:nowrap;transition:all .3s}
+.stag:hover{color:var(--cyan);border-color:rgba(0,210,255,.4);background:rgba(0,210,255,.04)}
+/* Projects */
+#projects{background:var(--bg)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.pcard{background:rgba(7,17,36,.85);border:1px solid rgba(37,99,235,.18);border-radius:4px;padding:2rem;position:relative;overflow:hidden;transition:border-color .4s,transform .4s;backdrop-filter:blur(8px)}
+.pcard:hover{border-color:rgba(0,210,255,.5);transform:translateY(-8px)}
+.pcard:hover .cglow{opacity:1}
+.pcard.feat{border-color:rgba(0,210,255,.28)}
+.cglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,rgba(37,99,235,.13),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.pnum{font-family:var(--fm);font-size:.6rem;color:rgba(148,163,184,.5);letter-spacing:.35em;margin-bottom:1.5rem}
+.pmock{background:rgba(3,7,18,.7);border-radius:3px;padding:1rem;margin-bottom:1.5rem;border:1px solid rgba(37,99,235,.1);min-height:110px}
+.mbar{height:5px;border-radius:3px;background:linear-gradient(90deg,rgba(37,99,235,.5),rgba(0,210,255,.35));margin-bottom:.8rem}
+.mline{height:4px;border-radius:2px;background:rgba(148,163,184,.08);margin:.45rem 0}
+.mblocks{display:flex;gap:.5rem;margin-top:.8rem}
+.mblock{flex:1;height:38px;border-radius:2px;background:rgba(37,99,235,.1)}
+.pcard h3{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.7rem;color:var(--white)}
+.pcard p{font-size:.88rem;color:var(--muted);line-height:1.65;margin-bottom:1.2rem}
+.ptags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1.2rem}
+.ptags span{font-family:var(--fm);font-size:.58rem;letter-spacing:.08em;color:var(--ice);border:1px solid rgba(147,197,253,.2);padding:.2rem .6rem;border-radius:2px}
+.pmets{display:flex;gap:1rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.pmets span{font-family:var(--fm);font-size:.6rem;color:var(--cyan);letter-spacing:.05em}
+.plinks{display:flex;gap:.6rem}
+.bsm{font-family:var(--fm);font-size:.6rem;letter-spacing:.12em;padding:.42rem .9rem;border-radius:2px;text-decoration:none;transition:all .3s;border:1px solid var(--blue);color:var(--blue)}
+.bsm:hover{background:var(--blue);color:var(--white)}
+.bsm.gh{border-color:rgba(248,250,252,.15);color:var(--muted)}
+.bsm.gh:hover{border-color:var(--muted);color:var(--white)}
+/* Contact */
+#contact{background:var(--bg2);overflow:hidden;padding-bottom:4rem}
+.ctah{font-size:clamp(2.8rem,7vw,7rem);font-weight:700;letter-spacing:-.04em;line-height:.93;margin-bottom:1.8rem}
+.ctah em{color:var(--cyan);font-style:normal}
+.ctasub{font-size:1.05rem;color:var(--muted);max-width:480px;line-height:1.65;margin-bottom:3rem;font-weight:300}
+.cgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:5rem;align-items:start}
+.clinks{display:flex;flex-direction:column;gap:.5rem;margin-bottom:2.5rem}
+.clink{text-decoration:none;display:flex;align-items:center;gap:1.5rem;padding:.8rem 0;border-bottom:1px solid rgba(37,99,235,.1);transition:all .3s;color:inherit}
+.clink:hover{border-bottom-color:rgba(0,210,255,.4);padding-left:.5rem}
+.cllabel{font-family:var(--fm);font-size:.6rem;letter-spacing:.25em;color:var(--muted);min-width:90px}
+.clval{font-size:.9rem;color:var(--white)}
+.bmag{font-family:var(--fm);font-size:.82rem;letter-spacing:.15em;color:#030712;background:linear-gradient(135deg,var(--blue),var(--cyan));padding:1rem 2.5rem;border-radius:2px;text-decoration:none;display:inline-block;transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.bmag:hover{transform:scale(1.04);box-shadow:0 16px 45px rgba(37,99,235,.45)}
+.cform{display:flex;flex-direction:column;gap:1.3rem}
+.fg{position:relative}
+.fg input,.fg textarea{width:100%;background:rgba(3,7,18,.7);border:1px solid rgba(37,99,235,.2);color:var(--white);padding:1rem 1.25rem;font-family:var(--fd);font-size:.92rem;border-radius:2px;outline:none;transition:border-color .3s,box-shadow .3s;resize:none}
+.fg input:focus,.fg textarea:focus{border-color:rgba(0,210,255,.6);box-shadow:0 0 25px rgba(0,210,255,.07)}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(148,163,184,.5);font-size:.88rem}
+.fsub{font-family:var(--fm);font-size:.8rem;letter-spacing:.18em;color:#030712;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;padding:1.1rem 2rem;border-radius:2px;width:100%;transition:all .3s;position:relative;overflow:hidden}
+.fsub:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(37,99,235,.45)}
+.fsub.sent{background:rgba(0,210,255,.12);color:var(--cyan);transform:none;box-shadow:none;border:1px solid rgba(0,210,255,.3)}
+.cdeco{position:absolute;bottom:0;left:0;right:0;overflow:hidden;padding:1.5rem 0;border-top:1px solid rgba(37,99,235,.06);opacity:.06;pointer-events:none}
+.dtxt{font-size:clamp(4rem,8vw,8rem);font-weight:700;letter-spacing:-.02em;white-space:nowrap;animation:mql 18s linear infinite;color:var(--white)}
+/* Footer */
+footer{padding:1.8rem 3.5rem;background:var(--bg);display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(37,99,235,.08)}
+.fm0{font-family:var(--fm);font-size:.6rem;color:var(--muted);letter-spacing:.1em}
+.fm0 a{color:var(--muted);text-decoration:none;transition:color .3s;margin-left:1.5rem}
+.fm0 a:hover{color:var(--cyan)}
+/* Responsive */
+@media(max-width:1024px){.pgrid{grid-template-columns:1fr 1fr}.hhud{display:none}.astats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.pgrid{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr;gap:3rem}.nlinks{display:none}.tli{grid-template-columns:auto 1fr;gap:1rem}.tlyear{display:none}.inner{padding:0 1.5rem}section{padding:5rem 0}.ctah{font-size:clamp(2.2rem,9vw,4rem)}.hstroke,.hsolid{font-size:clamp(55px,15vw,100px)}.ncta{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<!-- ░░ PRELOADER ░░ -->
+<div id="loader">
+  <div class="lpanel ltop"></div>
+  <div class="lpanel lbot"></div>
+  <div class="lscan"></div>
+  <div class="lcontent">
+    <div class="llogo">SYS<span style="color:var(--cyan)">.</span>INIT<span style="color:var(--blue)">_</span></div>
+    <div id="lnum">00</div>
+    <div class="llabel">LOADING EXPERIENCE</div>
+    <div class="lbar"><div id="lfill"></div></div>
+  </div>
+</div>
+
+<!-- ░░ CURSOR ░░ -->
+<div id="cur"></div>
+<div id="cdot"></div>
+
+<!-- ░░ NAV ░░ -->
+<nav id="nav">
+  <a href="#hero" class="nlogo">
+    <img src="name-logo.png" alt="ALAN Digital Logo" class="nav-logo-img">
+  </a>
+  <div class="nlinks">
+    <a href="#about">About</a>
+    <a href="#experience">Work</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="ncta">HIRE ME →</a>
+</nav>
+
+<!-- ░░ HERO ░░ -->
+<section id="hero">
+  <canvas id="hcanvas"></canvas>
+  <div class="amb amb1"></div>
+  <div class="amb amb2"></div>
+
+  <div class="hhud l">
+    <div>LAT 37.7749° N</div>
+    <div>LON 122.4194° W</div>
+    <div style="color:var(--blue);margin-top:.5rem">SYS.VER 2.4.1</div>
+  </div>
+
+  <div class="hcontent" id="hcontent">
+    <div class="hstatus">
+      <span class="sdot"></span>STATUS: AVAILABLE FOR WORK
+    </div>
+
+    <div class="hnrow">
+      <span class="hstroke" id="hA">ALAN</span>
+      <div style="position:relative">
+        <div class="pglow"></div>
+        <div class="pring"></div>
+        <div class="pring2"></div>
+        <div class="hphoto" id="hphoto">
+          <div class="pfallback">AD</div>
+          <img src="Allen.png" alt="Alan" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <span class="hsolid" id="hR">DIGITAL</span>
+    </div>
+
+    <div class="hrole">FULL STACK WEB ENGINEER <em>&amp;</em> CREATIVE ARCHITECT</div>
+    <div class="htag">Building high-performance web systems with unforgettable visual experiences — where robust backend architecture meets obsessive frontend craft.</div>
+
+    <div class="hctas">
+      <a href="#projects" class="btn-p">VIEW WORK</a>
+      <a href="#contact" class="btn-g">GET IN TOUCH</a>
+    </div>
+  </div>
+
+  <div class="hhud r">
+    <div>STATUS: ONLINE</div>
+    <div>RESPONSE &lt;24H</div>
+    <div style="color:var(--blue);margin-top:.5rem">TIMEZONE: PST</div>
+  </div>
+
+  <div class="hscroll" id="hscroll">
+    <div>SCROLL</div>
+    <div class="sline"></div>
+  </div>
+</section>
+
+<!-- ░░ ABOUT ░░ -->
+<section id="about">
+  <div class="inner">
+    <div class="slabel">01 / THE ENGINEER</div>
+    <div class="atext" id="atext">I architect full-stack systems that perform at scale and feel extraordinary to use. With 5+ years bridging backend infrastructure and frontend craft, I turn complex technical challenges into elegant, measurable outcomes — shipping products that users remember long after they close the tab.</div>
+    <div class="astats">
+      <div class="stat"><div class="snum">5<span>+</span></div><div class="slbl">Years Engineering</div></div>
+      <div class="stat"><div class="snum">40<span>+</span></div><div class="slbl">Projects Shipped</div></div>
+      <div class="stat"><div class="snum">12</div><div class="slbl">Enterprise Clients</div></div>
+      <div class="stat"><div class="snum">99.9<span>%</span></div><div class="slbl">Uptime Average</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ EXPERIENCE ░░ -->
+<section id="experience">
+  <div class="inner">
+    <div class="slabel">02 / EXPERIENCE & ARCHITECTURE</div>
+    <div class="tlwrap">
+      <div id="tlline"></div>
+      <div class="tli">
+        <div class="tlyear">2023 — PRESENT</div>
+        <div class="tldot"></div>
+        <div>
+          <div class="tlrole">Senior Full Stack Engineer</div>
+          <div class="tlco">NexGenCloud Inc.</div>
+          <div class="tldesc">Led microservices migration achieving 40% performance uplift and $200K/year infra savings. Scaled platform to 500K+ daily active users with zero-downtime deployments and 99.9% SLA.</div>
+        </div>
+      </div>
+      <div class="tli">
+        <div class="tlyear">2021 — 2023</div>
+        <div class="tldot"></div>
+        <div>
+          <div class="tlrole">Full Stack Developer</div>
+          <div class="tlco">PixelForge Agency</div>
+          <div class="tldesc">Delivered 20+ client projects across fintech, e-commerce, and SaaS. Introduced CI/CD pipelines reducing release cycles from 2 weeks to daily deployments.</div>
+        </div>
+      </div>
+      <div class="tli">
+        <div class="tlyear">2019 — 2021</div>
+        <div class="tldot"></div>
+        <div>
+          <div class="tlrole">Junior Web Developer</div>
+          <div class="tlco">LaunchPad Studios</div>
+          <div class="tldesc">Built production API handling 10K req/min. Contributed to open-source authentication library earning 2K+ GitHub stars, adopted in 50+ production projects.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="swrap">
+      <div class="mrow"><div class="mtrack" id="mq1"></div></div>
+      <div class="mrow"><div class="mtrack rev" id="mq2"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ PROJECTS ░░ -->
+<section id="projects">
+  <div class="inner">
+    <div class="slabel">03 / FLAGSHIP DEPLOYMENTS</div>
+    <div class="pgrid">
+
+      <div class="pcard">
+        <div class="pnum">001</div>
+        <div class="pmock">
+          <div class="mbar"></div>
+          <div class="mline" style="width:72%"></div>
+          <div class="mline" style="width:48%"></div>
+          <div class="mblocks"><div class="mblock"></div><div class="mblock"></div><div class="mblock"></div></div>
+        </div>
+        <h3>NEBULA CMS</h3>
+        <p>Headless content management platform with real-time collaboration, version control, and AI-powered suggestions. Serving 50+ enterprise clients globally.</p>
+        <div class="ptags"><span>Next.js</span><span>Go</span><span>PostgreSQL</span><span>Redis</span><span>WebSocket</span></div>
+        <div class="pmets"><span>99.9% Uptime</span><span>&lt;80ms P99</span><span>50K+ Docs</span></div>
+        <div class="plinks"><a href="#" class="bsm">LIVE DEMO</a><a href="#" class="bsm gh">GITHUB</a></div>
+        <div class="cglow"></div>
+      </div>
+
+      <div class="pcard feat">
+        <div class="pnum">002</div>
+        <div class="pmock" style="background:rgba(0,210,255,.025);border-color:rgba(0,210,255,.12)">
+          <div class="mbar" style="background:linear-gradient(90deg,rgba(0,210,255,.55),rgba(37,99,235,.4))"></div>
+          <div class="mline" style="width:85%"></div>
+          <div class="mline" style="width:62%"></div>
+          <div class="mblocks">
+            <div class="mblock" style="background:rgba(0,210,255,.12)"></div>
+            <div class="mblock" style="background:rgba(37,99,235,.12)"></div>
+            <div class="mblock" style="background:rgba(0,210,255,.12)"></div>
+          </div>
+        </div>
+        <h3>QUANTUM DASH</h3>
+        <p>Real-time analytics engine processing 500K+ events/day. Live dashboards with cohort analysis, funnel visualization, and predictive ML modeling.</p>
+        <div class="ptags"><span>React</span><span>Node.js</span><span>ClickHouse</span><span>Kafka</span><span>Docker</span></div>
+        <div class="pmets"><span>500K Events/Day</span><span>&lt;100ms Queries</span><span>99.95% SLA</span></div>
+        <div class="plinks"><a href="#" class="bsm">LIVE DEMO</a><a href="#" class="bsm gh">CASE STUDY</a></div>
+        <div class="cglow"></div>
+      </div>
+
+      <div class="pcard">
+        <div class="pnum">003</div>
+        <div class="pmock">
+          <div class="mbar" style="background:linear-gradient(90deg,rgba(147,197,253,.4),rgba(37,99,235,.3))"></div>
+          <div class="mline" style="width:65%"></div>
+          <div class="mline" style="width:40%"></div>
+          <div class="mblocks">
+            <div class="mblock"></div>
+            <div class="mblock"></div>
+            <div class="mblock" style="flex:.5"></div>
+          </div>
+        </div>
+        <h3>VOIDCRAFT API</h3>
+        <p>High-performance microservices API gateway in Rust. Handles auth, rate limiting, and intelligent routing at 1M req/min with full observability.</p>
+        <div class="ptags"><span>Rust</span><span>gRPC</span><span>Redis</span><span>Kubernetes</span><span>Prometheus</span></div>
+        <div class="pmets"><span>1M req/min</span><span>&lt;5ms Latency</span><span>Auto-scale</span></div>
+        <div class="plinks"><a href="#" class="bsm">LIVE DEMO</a><a href="#" class="bsm gh">GITHUB</a></div>
+        <div class="cglow"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ░░ CONTACT ░░ -->
+<section id="contact">
+  <div class="inner">
+    <div class="slabel">04 / LET'S BUILD TOGETHER</div>
+    <h2 class="ctah">READY TO BUILD<br>SOMETHING<br><em>UNFORGETTABLE</em>?</h2>
+    <p class="ctasub">Whether you're a founder scaling fast, a team seeking a creative technical partner, or an enterprise modernizing its stack — I'm ready to engineer your next breakthrough.</p>
+
+    <div class="cgrid">
+      <div>
+        <div class="clinks">
+          <a href="mailto:alex@alexrivera.dev" class="clink">
+            <span class="cllabel">EMAIL</span><span class="clval">alex@alexrivera.dev</span>
+          </a>
+          <a href="https://github.com" target="_blank" class="clink">
+            <span class="cllabel">GITHUB</span><span class="clval">@alexrivera</span>
+          </a>
+          <a href="https://linkedin.com" target="_blank" class="clink">
+            <span class="cllabel">LINKEDIN</span><span class="clval">Alex Rivera</span>
+          </a>
+          <a href="https://wa.me/14155550192" target="_blank" class="clink">
+            <span class="cllabel">WHATSAPP</span><span class="clval">+1 (415) 555-0192</span>
+          </a>
+        </div>
+        <a href="#" class="bmag">BOOK A CALL →</a>
+      </div>
+      <form class="cform" id="cform">
+        <div class="fg"><input type="text" name="name" placeholder="Your Name" required></div>
+        <div class="fg"><input type="email" name="email" placeholder="Email Address" required></div>
+        <div class="fg"><textarea name="message" rows="5" placeholder="Tell me about your project..." required></textarea></div>
+        <button type="submit" class="fsub" id="fsub">SEND MESSAGE →</button>
+      </form>
+    </div>
+  </div>
+  <div class="cdeco">
+    <div class="dtxt">LET'S BUILD &nbsp;&nbsp;&nbsp; LET'S BUILD &nbsp;&nbsp;&nbsp; LET'S BUILD &nbsp;&nbsp;&nbsp; LET'S BUILD &nbsp;&nbsp;&nbsp;</div>
+  </div>
+</section>
+
+<!-- ░░ FOOTER ░░ -->
+<footer>
+  <div class="fm0">© 2024 ALEX RIVERA — ENGINEERED WITH PRECISION</div>
+  <div class="fm0"><a href="#hero">TOP ↑</a><a href="mailto:alex@alexrivera.dev">Email</a><a href="https://github.com">GitHub</a></div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── PRELOADER ── */
+(function(){
+  let p=0;
+  const ne=document.getElementById('lnum'), fe=document.getElementById('lfill');
+  const id=setInterval(()=>{
+    p=Math.min(p+Math.random()*4.5+.8,100);
+    ne.textContent=Math.floor(p).toString().padStart(2,'0');
+    fe.style.width=p+'%';
+    if(p>=100){
+      clearInterval(id);
+      setTimeout(()=>{
+        gsap.to('.ltop',{y:'-102%',duration:1.2,ease:'power4.inOut'});
+        gsap.to('.lbot',{y:'102%',duration:1.2,ease:'power4.inOut',onComplete(){
+          document.getElementById('loader').style.display='none';
+          initHero();initScroll();
+        }});
+      },500);
+    }
+  },38);
+})();
+
+/* ── CURSOR ── */
+(function(){
+  const r=document.getElementById('cur'),d=document.getElementById('cdot');
+  let mx=-200,my=-200,rx=-200,ry=-200;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    d.style.transform=`translate(${mx-3.5}px,${my-3.5}px)`;
+  });
+  document.querySelectorAll('a,button,.pcard').forEach(el=>{
+    el.addEventListener('mouseenter',()=>r.classList.add('big'));
+    el.addEventListener('mouseleave',()=>r.classList.remove('big'));
+  });
+  !function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;r.style.transform=`translate(${rx-20}px,${ry-20}px)`;requestAnimationFrame(loop)}();
+})();
+
+/* ── NAV ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+/* ── THREE.JS ── */
+(function(){
+  const canvas=document.getElementById('hcanvas');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
+  cam.position.z=25;
+
+  /* particles */
+  const N=2200,geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3),col=new Float32Array(N*3),orig=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const i3=i*3,rx=(Math.random()-.5)*90,ry=(Math.random()-.5)*65,rz=(Math.random()-.5)*45;
+    pos[i3]=orig[i3]=rx;pos[i3+1]=orig[i3+1]=ry;pos[i3+2]=orig[i3+2]=rz;
+    col[i3]=Math.random()*.12;col[i3+1]=Math.random()*.45+.2;col[i3+2]=1;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.PointsMaterial({size:.35,vertexColors:true,transparent:true,opacity:.75});
+  const pts=new THREE.Points(geo,mat);
+  scene.add(pts);
+
+  /* grid plane */
+  const pg=new THREE.PlaneGeometry(120,120,32,32);
+  const pm=new THREE.MeshBasicMaterial({color:0x1e3a6e,wireframe:true,transparent:true,opacity:.07});
+  const plane=new THREE.Mesh(pg,pm);
+  plane.rotation.x=-Math.PI/2.3;plane.position.y=-18;
+  scene.add(plane);
+
+  /* ambient ring */
+  const rg=new THREE.TorusGeometry(8,.02,8,80);
+  const rm=new THREE.MeshBasicMaterial({color:0x2563EB,transparent:true,opacity:.25});
+  const ring=new THREE.Mesh(rg,rm);ring.rotation.x=Math.PI/2;
+  scene.add(ring);
+
+  let mx=0,my=0,t=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=-(e.clientY/innerHeight-.5)*2;});
+
+  !function loop(){
+    t+=.001;requestAnimationFrame(loop);
+    const pa=geo.attributes.position.array;
+    for(let i=0;i<N;i++){const i3=i*3;pa[i3+1]=orig[i3+1]+Math.sin(t*2.5+orig[i3]*.07)*0.55;}
+    geo.attributes.position.needsUpdate=true;
+    pts.rotation.y=t*.04+mx*.025;
+    ring.rotation.z=t*.05;ring.rotation.x=Math.PI/2+my*.04;
+    cam.position.x+=(mx*3-cam.position.x)*.05;
+    cam.position.y+=(my*2-cam.position.y)*.05;
+    renderer.render(scene,cam);
+  }();
+
+  window.addEventListener('resize',()=>{
+    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+})();
+
+/* ── HERO REVEAL ── */
+function initHero(){
+  gsap.set('#hcontent, .hhud, #hscroll',{opacity:0});
+  const tl=gsap.timeline();
+  tl.to('#hcontent',{opacity:1,duration:.01})
+    .fromTo('.hstatus',{y:-18,opacity:0},{y:0,opacity:1,duration:.5})
+    .fromTo('#hA',{x:-50,opacity:0},{x:0,opacity:1,duration:.8,ease:'power3.out'},.2)
+    .fromTo('#hphoto',{scale:.85,opacity:0},{scale:1,opacity:1,duration:1,ease:'power2.out'},.35)
+    .fromTo('#hR',{x:50,opacity:0},{x:0,opacity:1,duration:.8,ease:'power3.out'},.5)
+    .fromTo('.hrole',{y:18,opacity:0},{y:0,opacity:1,duration:.5},.75)
+    .fromTo('.htag',{y:16,opacity:0},{y:0,opacity:1,duration:.5},.85)
+    .fromTo('.hctas',{y:16,opacity:0},{y:0,opacity:1,duration:.5},.95)
+    .to('.hhud',{opacity:1,duration:.5},1.1)
+    .to('#hscroll',{opacity:1,duration:.5},1.2);
+}
+
+/* ── SCROLL ANIMATIONS ── */
+function initScroll(){
+  /* about word-reveal */
+  const at=document.getElementById('atext');
+  at.innerHTML=at.textContent.trim().split(' ').map(w=>`<span class="aw">${w}</span>`).join(' ');
+  gsap.fromTo('.aw',{color:'var(--muted)'},{
+    color:'var(--white)',textShadow:'0 0 18px rgba(0,210,255,.28)',stagger:.04,
+    scrollTrigger:{trigger:'#about',start:'top 72%',end:'center 15%',scrub:1}
+  });
+  gsap.fromTo('.stat',{y:28,opacity:0},{
+    y:0,opacity:1,stagger:.1,
+    scrollTrigger:{trigger:'.astats',start:'top 82%',toggleActions:'play none none reverse'}
+  });
+
+  /* timeline */
+  gsap.fromTo('#tlline',{scaleY:0,transformOrigin:'top center'},{
+    scaleY:1,scrollTrigger:{trigger:'.tlwrap',start:'top 68%',end:'bottom 32%',scrub:1}
+  });
+  document.querySelectorAll('.tli').forEach(el=>{
+    gsap.fromTo(el,{x:-35,opacity:0},{
+      x:0,opacity:1,duration:.65,
+      scrollTrigger:{trigger:el,start:'top 82%',toggleActions:'play none none reverse'}
+    });
+  });
+
+  /* project cards */
+  gsap.fromTo('.pcard',{y:55,opacity:0},{
+    y:0,opacity:1,stagger:.14,
+    scrollTrigger:{trigger:'#projects',start:'top 72%',toggleActions:'play none none reverse'}
+  });
+
+  /* contact */
+  gsap.fromTo('.ctah',{y:60,opacity:0},{y:0,opacity:1,duration:.8,scrollTrigger:{trigger:'#contact',start:'top 72%'}});
+  gsap.fromTo('.ctasub',{y:35,opacity:0},{y:0,opacity:1,duration:.6,delay:.15,scrollTrigger:{trigger:'#contact',start:'top 72%'}});
+  gsap.fromTo('.clink',{x:-20,opacity:0},{x:0,opacity:1,stagger:.08,scrollTrigger:{trigger:'.cgrid',start:'top 78%'}});
+
+  setTimeout(()=>ScrollTrigger.refresh(),300);
+}
+
+/* ── TECH MARQUEE ── */
+(function(){
+  const r1=['Next.js','TypeScript','React','Node.js','Go','Rust','Python','GraphQL','tRPC','Tailwind CSS','GSAP','Three.js','Svelte'];
+  const r2=['PostgreSQL','Redis','MongoDB','ClickHouse','Kafka','Docker','Kubernetes','AWS','Vercel','Terraform','Prisma','Supabase','ElasticSearch'];
+  const mk=(arr)=>[...arr,...arr].map(t=>`<div class="stag">${t}</div>`).join('');
+  document.getElementById('mq1').innerHTML=mk(r1);
+  document.getElementById('mq2').innerHTML=mk(r2);
+})();
+
+/* ── CONTACT FORM ── */
+document.getElementById('cform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('fsub');
+  btn.textContent='SENDING...';btn.disabled=true;
+  await new Promise(r=>setTimeout(r,1600));
+  btn.textContent='MESSAGE SENT ✓';btn.classList.add('sent');
+  setTimeout(()=>{
+    btn.textContent='SEND MESSAGE →';btn.disabled=false;btn.classList.remove('sent');
+    e.target.reset();
+  },3200);
+});
+
+/* ── SAFETY TIMEOUT ── */
+setTimeout(()=>{
+  const l=document.getElementById('loader');
+  if(l&&l.style.display!=='none'){l.style.display='none';initHero();initScroll();}
+},6000);
+</script>
+</body>
+</html>
